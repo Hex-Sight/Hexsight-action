@@ -1,0 +1,56 @@
+name: HexSight check
+description: Leaked keys, loose database rules and risky packages, caught on every push. Read-only; nothing is uploaded.
+author: HexSight
+branding:
+  icon: eye
+  color: yellow
+inputs:
+  path:
+    description: Folder to check, relative to the repository root.
+    default: "."
+  fail-on:
+    description: Fail the step when a problem is this bad or worse. critical, high, medium, low or never.
+    default: high
+  badge:
+    description: Optional file to write an SVG grade badge to (for example .github/hexsight.svg).
+    default: ""
+  version:
+    description: Which hexsight npm version to run. Pinned on purpose, so a new release never runs until you choose it.
+    default: "0.4.0"
+outputs:
+  grade:
+    description: A to F. A question mark (?) means no grade, for example when there were no files to check.
+    value: ${{ steps.check.outputs.grade }}
+  score:
+    description: 0 to 100. The word null when there is no grade.
+    value: ${{ steps.check.outputs.score }}
+  problems:
+    description: How many problems were found.
+    value: ${{ steps.check.outputs.problems }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-node@v4
+      with:
+        node-version: 22
+    - id: check
+      name: Run HexSight
+      shell: bash
+      env:
+        HS_PATH: ${{ inputs.path }}
+        HS_FAIL_ON: ${{ inputs.fail-on }}
+        HS_BADGE: ${{ inputs.badge }}
+        HS_VERSION: ${{ inputs.version }}
+      run: |
+        set +e
+        case "$HS_FAIL_ON" in critical|high|medium|low|never) ;; *) echo "fail-on must be critical, high, medium, low or never"; exit 2;; esac
+        if ! [[ "$HS_VERSION" =~ ^[0-9]+(\.[0-9]+){0,2}$ ]]; then echo "version must be a number like 0.4.0"; exit 2; fi
+        report="$RUNNER_TEMP/hexsight-report.json"
+        args=("$HS_PATH" --fail-on "$HS_FAIL_ON" --github --no-color --summary "$GITHUB_STEP_SUMMARY" --json-file "$report")
+        if [ -n "$HS_BADGE" ]; then mkdir -p "$(dirname "$HS_BADGE")"; args+=(--badge "$HS_BADGE"); fi
+        npx -y "hexsight@${HS_VERSION}" "${args[@]}"
+        code=$?
+        if [ -f "$report" ]; then
+          node -e 'const r=require(process.argv[1]);console.log("grade="+r.grade);console.log("score="+r.score);console.log("problems="+r.findings.length)' "$report" >> "$GITHUB_OUTPUT"
+        fi
+        exit $code

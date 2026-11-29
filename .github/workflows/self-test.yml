@@ -1,0 +1,15 @@
+name: Self test
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run this action on its own repo
+        uses: ./
+        with:
+          fail-on: low
