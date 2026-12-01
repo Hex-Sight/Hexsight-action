@@ -3,6 +3,20 @@
 <h3 align="center">HexSight check for GitHub Actions</h3>
 <p align="center">Leaked keys, loose database rules and risky packages, caught on every push.</p>
 
+<p align="center">
+  <a href="https://hexsight.app"><b>HexSight</b></a> ·
+  <a href="https://www.npmjs.com/package/hexsight">npm</a> ·
+  <a href="action.yml">Read action.yml</a> ·
+  <a href="https://github.com/Hex-Sight/changelog">Changelog</a> ·
+  <a href="https://x.com/hexsightapp">X</a>
+</p>
+
+<p align="center">
+  <img src="assets/badge-runs.png" height="28" alt="runs hexsight 0.4.0">
+  <img src="assets/badge-uploads.png" height="28" alt="uploads: nothing">
+  <img src="assets/badge-licence.png" height="28" alt="licence: free to use">
+</p>
+
 ---
 
 ```yaml
