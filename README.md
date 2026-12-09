@@ -14,7 +14,6 @@
 <p align="center">
   <img src="assets/badge-runs.png" height="28" alt="runs hexsight 0.4.0">
   <img src="assets/badge-uploads.png" height="28" alt="uploads: nothing">
-  <img src="assets/badge-licence.png" height="28" alt="licence: free to use">
 </p>
 
 ---
@@ -30,7 +29,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: Hex-Sight/hexsight-action@v1
+      - uses: Hex-Sight/hexsight-action@main
 ```
 
 Each problem shows on its file and line in the pull request. The full report goes to the run's summary page. The step fails when a problem is `high` or worse.
